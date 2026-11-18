@@ -50,8 +50,30 @@ input.addEventListener('input', (event) => {
     }
 })
 
-// ===== 2. State =====
-let todos = [];
+// ===== 2. State & Storage =====
+const STORAGE_KEY = 'todo-app-tasks';
+
+function loadTodos() {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved === null) return [];
+    try {
+        return JSON.parse(saved);
+    } catch (error) {
+        console.error('Saved data was damaged, starting fresh.', error);
+        return [];
+    }
+}
+
+function saveTodos() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+}
+
+let todos = loadTodos(); // Loads saved todos right away!
+
+function update() {
+    saveTodos();
+    render();
+}
 
 // ===== 3. Functions =====
 function addTodo(text) {
@@ -62,7 +84,7 @@ function addTodo(text) {
     };
 
     todos.push(newTodo);
-    render();
+    update();
 }
 
 function render() {
@@ -72,7 +94,7 @@ function render() {
         // Create the elements
         const li = document.createElement('li');
         li.className = 'todo-item';
-        li.dataset.id = 'todo-id';
+        li.dataset.id = todo.id;
 
         const checkbox = document.createElement('input');
         checkbox.type = 'checkbox';
@@ -90,7 +112,7 @@ function render() {
         deleteButton.textContent = 'Delete';
 
         if (todo.completed) {
-            li.classList.add('Completed');
+            li.classList.add('completed');
         }
 
         li.append(checkbox, span, deleteButton);
@@ -108,17 +130,18 @@ list.addEventListener('click', (event) => {
 });
 
 function toggleTodo(id) {
-    const todo = todos.find((todo) => todo.id === id)
+    const todo = todos.find((todo) => todo.id === id);
+    if (!todo) return;
 
     todo.completed = !todo.completed;
-    render();
+    update();
 }
 
 
 function deleteTodo(id) {
     todos = todos.filter((todo) => todo.id !== id);
 
-    render();
+    update();
 }
 
 list.addEventListener('click', (event) => {
@@ -136,4 +159,17 @@ list.addEventListener('click', (event) => {
         deleteTodo(id);
     }
 });
+
+
+
+const data = [{ id: 1, text: 'Buy Milk', completed: false }];
+const asText = JSON.stringify(data);// array → string
+
+console.log(asText);
+
+
+const backAgain = JSON.parse(asText); // String -> array
+console.log(backAgain[0].text); // 'Buy milk'
+
+
 
