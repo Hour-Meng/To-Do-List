@@ -52,6 +52,20 @@ input.addEventListener('input', (event) => {
 
 // ===== 2. State & Storage =====
 const STORAGE_KEY = 'todo-app-tasks';
+let todos = loadTodos(); // Loads saved todos right away!
+let currentFilter = 'all'; // 'all', 'active' or 'completed'
+
+function getVisibleTodos() {
+    if (currentFilter === 'active') {
+        return todos.filter((todo) => !todo.completed);
+    }
+
+    if (currentFilter === 'completed') {
+        return todos.filter((todo) => todo.completed);
+    }
+
+    return todos;
+}
 
 function loadTodos() {
     const saved = localStorage.getItem(STORAGE_KEY);
@@ -68,7 +82,6 @@ function saveTodos() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
 }
 
-let todos = loadTodos(); // Loads saved todos right away!
 
 function update() {
     saveTodos();
@@ -90,7 +103,9 @@ function addTodo(text) {
 function render() {
     list.innerHTML = '';
 
-    todos.forEach((todo) => {
+    const visibleTodos = getVisibleTodos();
+
+    visibleTodos.forEach((todo) => {
         // Create the elements
         const li = document.createElement('li');
         li.className = 'todo-item';
@@ -118,6 +133,20 @@ function render() {
         li.append(checkbox, span, deleteButton);
         list.appendChild(li);
     })
+
+    //  Counter
+
+    const remaining = todos.filter((todo) => !todo.completed).length;
+    const word = remaining === 1 ? 'task' : 'tasks';
+    countText.textContent = `${remaining} ${word} left`
+
+    // If empty logic
+    emptyMessage.classList.toggle('hidden', visibleTodos.length > 0);
+
+
+    // Clear button
+    const hasCompleted = todos.some((todo) => todo.completed);
+    clearButton.classList.toggle('hidden', !hasCompleted);
 }
 
 
@@ -172,4 +201,20 @@ const backAgain = JSON.parse(asText); // String -> array
 console.log(backAgain[0].text); // 'Buy milk'
 
 
+filterButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+        currentFilter = button.dataset.filter;
+        filterButtons.forEach((btn) => btn.classList.remove('active'));
+        button.classList.add('active');
 
+        render();
+    });
+});
+
+
+function clearCompleted() {
+    todos = todos.filter((todo) => !todo.completed);
+    update();
+}
+
+clearButton.addEventListener('click', clearCompleted);
