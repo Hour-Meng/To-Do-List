@@ -102,3 +102,38 @@ function render() {
 
 // ===== 5. Start the app =====
 render();
+
+list.addEventListener('click', (event) => {
+    console.log('You clicked:', event.target);
+});
+
+function toggleTodo(id) {
+    const todo = todos.find((todo) => todo.id === id)
+
+    todo.completed = !todo.completed;
+    render();
+}
+
+
+function deleteTodo(id) {
+    todos = todos.filter((todo) => todo.id !== id);
+
+    render();
+}
+
+list.addEventListener('click', (event) => {
+    const li = event.target.closest('.todo-item');
+
+    if (!li) return;
+
+    const id = Number(li.dataset.id);
+
+    if (event.target.classList.contains('toggle')) {
+        toggleTodo(id);
+    }
+
+    else if (event.target.classList.contains('delete-btn')) {
+        deleteTodo(id);
+    }
+});
+
