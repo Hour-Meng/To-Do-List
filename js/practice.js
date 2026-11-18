@@ -53,7 +53,17 @@ const greetV2 = (name) => `Hello, ${name}`;
 console.log(greet('HourMeng'));
 console.log(greetV2('HourMeng'));
 
-
+// loop it
 tasks.forEach((task) => {
     console.log(task.text);
 })
+
+// filter
+
+const notDone = tasks.filter((task) => task.completed === false);
+
+//find
+
+const taskTwo = tasks.find((task) => task.id === 2);
+
+console.log(notDone.length, taskTwo.task)
